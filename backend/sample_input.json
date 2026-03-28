@@ -1,0 +1,134 @@
+{
+    "lineLayout": 2974,
+    "line": 439,
+    "defaultSkillRate": 50,
+    "hourlyTargetAt100": 20,
+    "minPiecesPerAllocation": 1,
+    "maxOperationsPerPerson": 4,
+    "standardSmv": 20.310015423173322,
+    "operations": [
+        {
+            "operation": 82438,
+            "smv": 1,
+            "operator": 12387,
+            "employeeStatus": 1,
+            "efficiency": 200,
+            "availableTime": 60,
+            "availableMinutes": 60,
+            "operationSequence": 2,
+            "isDefaultSkill": 0,
+            "priority": 0
+        },
+        {
+            "operation": 82438,
+            "smv": 1,
+            "operator": 12391,
+            "employeeStatus": 1,
+            "efficiency": 147.059,
+            "availableTime": 60,
+            "availableMinutes": 60,
+            "operationSequence": 2,
+            "isDefaultSkill": 0,
+            "priority": 0
+        },
+        {
+            "operation": 82439,
+            "smv": 1.25,
+            "operator": 12387,
+            "employeeStatus": 1,
+            "efficiency": 156.25,
+            "availableTime": 60,
+            "availableMinutes": 60,
+            "operationSequence": 3,
+            "isDefaultSkill": 0,
+            "priority": 0
+        },
+        {
+            "operation": 82439,
+            "smv": 1.25,
+            "operator": 12394,
+            "employeeStatus": 1,
+            "efficiency": 195.313,
+            "availableTime": 60,
+            "availableMinutes": 60,
+            "operationSequence": 3,
+            "isDefaultSkill": 0,
+            "priority": 0
+        },
+        {
+            "operation": 82440,
+            "smv": 0.666666666666667,
+            "operator": 12391,
+            "employeeStatus": 1,
+            "efficiency": 190.476,
+            "availableTime": 60,
+            "availableMinutes": 60,
+            "operationSequence": 4,
+            "isDefaultSkill": 0,
+            "priority": 0
+        },
+        {
+            "operation": 82440,
+            "smv": 0.666666666666667,
+            "operator": 12390,
+            "employeeStatus": 1,
+            "efficiency": 121.212,
+            "availableTime": 60,
+            "availableMinutes": 60,
+            "operationSequence": 4,
+            "isDefaultSkill": 0,
+            "priority": 1
+        },
+        {
+            "operation": 82441,
+            "smv": 0.666666666666667,
+            "operator": 12389,
+            "employeeStatus": 1,
+            "efficiency": 138.889,
+            "availableTime": 60,
+            "availableMinutes": 60,
+            "operationSequence": 5,
+            "isDefaultSkill": 0,
+            "priority": 2
+        },
+        {
+            "operation": 82441,
+            "smv": 0.666666666666667,
+            "operator": 12396,
+            "employeeStatus": 1,
+            "efficiency": 101.01,
+            "availableTime": 60,
+            "availableMinutes": 60,
+            "operationSequence": 5,
+            "isDefaultSkill": 0,
+            "priority": 2
+        },
+        {
+            "operation": 82442,
+            "smv": 0.5,
+            "operator": 12396,
+            "employeeStatus": 1,
+            "efficiency": 113.636,
+            "availableTime": 60,
+            "availableMinutes": 60,
+            "operationSequence": 6,
+            "isDefaultSkill": 0,
+            "priority": 1
+        },
+        {
+            "operation": 82443,
+            "smv": 0.5,
+            "operator": 12390,
+            "employeeStatus": 1,
+            "efficiency": 102.041,
+            "availableTime": 60,
+            "availableMinutes": 60,
+            "operationSequence": 7,
+            "isDefaultSkill": 0,
+            "priority": 0
+        }
+    ]
+}
+
+
+

@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Line Balancing & Bottleneck Identification</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            padding: 30px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .upload-section {
+            background: #f8f9fa;
+            border: 2px dashed #667eea;
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 30px;
+            transition: all 0.3s;
+        }
+
+        .upload-section:hover {
+            border-color: #764ba2;
+            background: #f0f0f0;
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            display: inline-block;
+            margin: 20px 0;
+        }
+
+        .file-input-wrapper input[type=file] {
+            position: absolute;
+            left: -9999px;
+        }
+
+        .file-input-label {
+            display: inline-block;
+            padding: 12px 30px;
+            background: #667eea;
+            color: white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .file-input-label:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .file-name {
+            margin-top: 10px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        button {
+            padding: 12px 30px;
+            font-size: 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: #218838;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(40, 167, 69, 0.4);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .summary {
+            background: #e9ecef;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            display: none;
+        }
+
+        .summary.active {
+            display: block;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .summary-item {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .summary-item label {
+            display: block;
+            color: #666;
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+
+        .summary-item value {
+            display: block;
+            color: #333;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .table-container {
+            margin: 30px 0;
+            overflow-x: auto;
+            display: none;
+        }
+
+        .table-container.active {
+            display: block;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+        }
+
+        td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .bottleneck-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .bottleneck-yes {
+            background: #dc3545;
+            color: white;
+        }
+
+        .bottleneck-no {
+            background: #28a745;
+            color: white;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 20px 0;
+            display: none;
+        }
+
+        .error.active {
+            display: block;
+        }
+
+        .bottleneck-section {
+            margin-top: 30px;
+            padding: 20px;
+            background: #fff3cd;
+            border-radius: 8px;
+            border: 2px solid #ffc107;
+            display: none;
+        }
+
+        .bottleneck-section.active {
+            display: block;
+        }
+
+        .bottleneck-list {
+            margin-top: 15px;
+        }
+
+        .bottleneck-item {
+            background: white;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 6px;
+            border-left: 4px solid #dc3545;
+        }
+
+        .bottleneck-item strong {
+            color: #dc3545;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Line Balancing & Bottleneck Identification</h1>
+        <p class="subtitle">Upload your allocation JSON file to balance the line and identify bottlenecks</p>
+
+        <div class="upload-section">
+            <h3>Upload JSON File</h3>
+            <div class="file-input-wrapper">
+                <input type="file" id="fileInput" accept=".json" />
+                <label for="fileInput" class="file-input-label">Choose JSON File</label>
+            </div>
+            <div class="file-name" id="fileName"></div>
+        </div>
+
+        <div class="button-group">
+            <button id="balanceBtn" class="btn-primary" disabled>Balance Line</button>
+            <button id="bottleneckBtn" class="btn-secondary" disabled>Show Bottleneck</button>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p style="margin-top: 10px;">Processing...</p>
+        </div>
+
+        <div class="error" id="error"></div>
+
+        <div class="summary" id="summary">
+            <h3>Summary</h3>
+            <div class="summary-grid">
+                <div class="summary-item">
+                    <label>Balanced Pieces</label>
+                    <value id="balancedPieces">-</value>
+                </div>
+                <div class="summary-item">
+                    <label>Line Efficiency</label>
+                    <value id="lineEfficiency">-</value>
+                </div>
+                <div class="summary-item">
+                    <label>Match Percentage</label>
+                    <value id="matchPercentage">-</value>
+                </div>
+                <div class="summary-item">
+                    <label>Process Time</label>
+                    <value id="processTime">-</value>
+                </div>
+                <div class="summary-item">
+                    <label>Is Balanced</label>
+                    <value id="isBalanced">-</value>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-container" id="tableContainer">
+            <h3>Allocation Results</h3>
+            <table id="resultsTable">
+                <thead>
+                    <tr>
+                        <th>Operation</th>
+                        <th>Operator</th>
+                        <th>SMV</th>
+                        <th>Efficiency</th>
+                        <th>No. of Pieces</th>
+                        <th>Work Time</th>
+                        <th>Balance Time</th>
+                        <th>Sequence</th>
+                        <th>Bottleneck</th>
+                    </tr>
+                </thead>
+                <tbody id="resultsBody">
+                </tbody>
+            </table>
+        </div>
+
+        <div class="bottleneck-section" id="bottleneckSection">
+            <h3>⚠️ Bottleneck Analysis</h3>
+            <div id="bottleneckSummary"></div>
+            <div class="bottleneck-list" id="bottleneckList"></div>
+        </div>
+    </div>
+
+    <script>
+        let currentData = null;
+        let balancedResult = null;
+
+        const fileInput = document.getElementById('fileInput');
+        const fileName = document.getElementById('fileName');
+        const balanceBtn = document.getElementById('balanceBtn');
+        const bottleneckBtn = document.getElementById('bottleneckBtn');
+        const loading = document.getElementById('loading');
+        const error = document.getElementById('error');
+        const summary = document.getElementById('summary');
+        const tableContainer = document.getElementById('tableContainer');
+        const resultsBody = document.getElementById('resultsBody');
+        const bottleneckSection = document.getElementById('bottleneckSection');
+
+        fileInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                // Validate file extension
+                if (!file.name.toLowerCase().endsWith('.json')) {
+                    showError('Please select a JSON file (.json). You selected: ' + file.name);
+                    balanceBtn.disabled = true;
+                    fileName.textContent = `Invalid file type: ${file.name}`;
+                    fileInput.value = ''; // Clear the input
+                    return;
+                }
+                
+                fileName.textContent = `Selected: ${file.name}`;
+                balanceBtn.disabled = false;
+                
+                // Read file to validate
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    try {
+                        const content = e.target.result.trim();
+                        
+                        // Quick validation - check if it looks like JSON
+                        if (!content.startsWith('{') && !content.startsWith('[')) {
+                            throw new Error('File does not appear to be valid JSON. It should start with { or [');
+                        }
+                        
+                        currentData = JSON.parse(content);
+                        error.classList.remove('active');
+                        fileName.textContent = `Selected: ${file.name} ✓`;
+                    } catch (err) {
+                        showError('Invalid JSON file: ' + err.message + '. Please ensure you selected a JSON file.');
+                        balanceBtn.disabled = true;
+                        fileName.textContent = `Invalid: ${file.name}`;
+                    }
+                };
+                reader.readAsText(file);
+            }
+        });
+
+        balanceBtn.addEventListener('click', async function() {
+            if (!currentData) {
+                showError('Please select a valid JSON file first');
+                return;
+            }
+
+            loading.classList.add('active');
+            error.classList.remove('active');
+            balanceBtn.disabled = true;
+            bottleneckBtn.disabled = true;
+
+            try {
+                const formData = new FormData();
+                const blob = new Blob([JSON.stringify(currentData)], { type: 'application/json' });
+                formData.append('file', blob, 'input.json');
+
+                const response = await fetch('/balance', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.error || 'Balancing failed');
+                }
+
+                balancedResult = result;
+                displayResults(result);
+                bottleneckBtn.disabled = false;
+                
+            } catch (err) {
+                console.error('Balance error:', err);
+                showError('Error during balancing: ' + (err.message || err));
+            } finally {
+                loading.classList.remove('active');
+                balanceBtn.disabled = false;
+            }
+        });
+
+        bottleneckBtn.addEventListener('click', async function() {
+            if (!balancedResult) {
+                showError('Please balance the line first');
+                return;
+            }
+
+            loading.classList.add('active');
+            error.classList.remove('active');
+            bottleneckBtn.disabled = true;
+
+            try {
+                const response = await fetch('/predict_bottlenecks', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(balancedResult)
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.error || 'Bottleneck prediction failed');
+                }
+
+                balancedResult = result;
+                displayBottlenecks(result);
+                displayResults(result); // Update table with bottleneck info
+                
+            } catch (err) {
+                console.error('Bottleneck prediction error:', err);
+                showError('Error during bottleneck prediction: ' + (err.message || err));
+            } finally {
+                loading.classList.remove('active');
+                bottleneckBtn.disabled = false;
+            }
+        });
+
+        function displayResults(data) {
+            // Update summary
+            document.getElementById('balancedPieces').textContent = data.balancedNoOfPieces || 0;
+            document.getElementById('lineEfficiency').textContent = (data.lineEfficiency || 0) + '%';
+            document.getElementById('matchPercentage').textContent = (data.matchPercentage || 0) + '%';
+            document.getElementById('processTime').textContent = (data.processTime || 0).toFixed(3) + 's';
+            document.getElementById('isBalanced').textContent = data.isBalanced ? 'Yes' : 'No';
+            summary.classList.add('active');
+
+            // Update table
+            resultsBody.innerHTML = '';
+            const operations = data.operations || [];
+            
+            operations.forEach(op => {
+                const row = document.createElement('tr');
+                const isBottleneck = op.isBottleneckOperation === 1;
+                const bottleneckBadge = isBottleneck 
+                    ? '<span class="bottleneck-badge bottleneck-yes">Yes</span>'
+                    : '<span class="bottleneck-badge bottleneck-no">No</span>';
+                
+                row.innerHTML = `
+                    <td>${op.operation}</td>
+                    <td>${op.operator}</td>
+                    <td>${op.smv}</td>
+                    <td>${op.efficiency}</td>
+                    <td>${op.noOfPieces}</td>
+                    <td>${op.workTime}</td>
+                    <td>${op.balanceTime || 0}</td>
+                    <td>${op.operationSequence}</td>
+                    <td>${bottleneckBadge}</td>
+                `;
+                resultsBody.appendChild(row);
+            });
+
+            tableContainer.classList.add('active');
+        }
+
+        function displayBottlenecks(data) {
+            const hasBottleneck = data.hasBottleneck === 1;
+            const bottleneckOps = data.bottleneckOperations || [];
+            const count = data.bottleneckOperationCount || 0;
+
+            let summaryHtml = `<p><strong>Has Bottleneck:</strong> ${hasBottleneck ? 'Yes' : 'No'}</p>`;
+            summaryHtml += `<p><strong>Bottleneck Operations Count:</strong> ${count}</p>`;
+            
+            if (bottleneckOps.length > 0) {
+                summaryHtml += `<p><strong>Bottleneck Operations:</strong> ${bottleneckOps.join(', ')}</p>`;
+            }
+
+            document.getElementById('bottleneckSummary').innerHTML = summaryHtml;
+
+            // List bottleneck operations with details
+            const bottleneckList = document.getElementById('bottleneckList');
+            bottleneckList.innerHTML = '';
+
+            if (hasBottleneck && data.operations) {
+                data.operations
+                    .filter(op => op.isBottleneckOperation === 1)
+                    .forEach(op => {
+                        const item = document.createElement('div');
+                        item.className = 'bottleneck-item';
+                        item.innerHTML = `
+                            <strong>Operation ${op.operation}</strong> - Operator ${op.operator}<br>
+                            <small>
+                                Probability: ${((op.bottleneckProbability || 0) * 100).toFixed(2)}% | 
+                                Operation Time: ${op.operationTime || 0} | 
+                                Work Time: ${op.workTime} | 
+                                Pieces: ${op.noOfPieces}
+                            </small>
+                        `;
+                        bottleneckList.appendChild(item);
+                    });
+            }
+
+            bottleneckSection.classList.add('active');
+        }
+
+        function showError(message) {
+            error.textContent = message;
+            error.classList.add('active');
+        }
+    </script>
+</body>
+</html>
+
